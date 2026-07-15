@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Biệt Đội Cộng 8 - Ong Vàng Đua Tốc Độ</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dosis:wght@700;800&family=Lexend:wght@600;800;900&display=swap');
+
+        :root {
+            --primary: #FF7675;
+            --secondary: #4ECDC4;
+            --accent: #FFD166;
+            --honey: #F39C12;
+            --sky: #E0F7FA;
+            --text: #2D3436;
+            --glass: rgba(255, 255, 255, 0.94);
+            --shadow-3d: 0 15px 30px rgba(243,156,18,0.15), 0 10px 10px rgba(0,0,0,0.05);
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Lexend', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #e0f7fa;
+            background: linear-gradient(180deg, #e0f7fa 0%, #fffde7 100%);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text);
+        }
+
+        .decorations {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .sun {
+            position: absolute;
+            top: 4%; right: 6%;
+            width: 75px; height: 70px;
+            background: #ffea75;
+            border-radius: 50%;
+            box-shadow: 0 0 25px #ffeaa7;
+        }
+
+        .grass-floor {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 7vh;
+            background: linear-gradient(180deg, #81c784 0%, #4caf50 100%);
+            z-index: 2;
+            border-top: 5px solid #a5d6a7;
+        }
+
+        #game-container {
+            width: 95%;
+            max-width: 820px;
+            height: 93vh;
+            max-height: 610px;
+            background: var(--glass);
+            border: 8px solid #ffffff;
+            border-radius: 36px;
+            box-shadow: var(--shadow-3d);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        @media (max-width: 600px) {
+            #game-container {
+                width: 100vw;
+                height: 100vh;
+                max-height: 100vh;
+                border-radius: 0;
+                border: none;
+            }
+        }
+
+        #stats-bar {
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(180deg, #ffffff 0%, rgba(255,255,255,0.6) 100%);
+            border-bottom: 4px solid #fff9c4;
+            z-index: 100;
+        }
+
+        .stat-box {
+            background: #ffffff;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 16px;
+            color: #34495e;
+            border: 2.5px solid #ffe082;
+            box-shadow: 0 4px 0 rgba(255,224,130,0.4);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .screen {
+            flex: 1;
+            display: none;
+            padding: 15px;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 20;
+            width: 100%;
+            height: 100%;
+        }
+
+        .screen.active { display: flex; }
+
+        .btn {
+            font-family: 'Dosis', sans-serif;
+            background: linear-gradient(135deg, #f39c12 0%, #fb8c00 100%);
+            color: white;
+            border: none;
+            padding: 13px 40px;
+            font-size: 23px;
+            font-weight: 800;
+            border-radius: 24px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #e67e22;
+            margin: 6px;
+            transition: all 0.1s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #e67e22; }
+        .btn-secondary { background: linear-gradient(135deg, #26de81 0%, #20bf6b 100%); box-shadow: 0 6px 0 #218c74; }
+
+        .main-question-display {
+            font-size: clamp(30px, 7.5vw, 54px); 
+            font-weight: 900; 
+            color: #2d3436;
+            text-shadow: 2px 2px 0px #fff;
+            text-align: center;
+            width: 100%;
+            margin: 4px 0;
+            display: block;
+        }
+
+        .math-line {
+            white-space: nowrap !important;
+            display: inline-block;
+        }
+
+        /* CHẶNG 1 - Ô CỬA BÍ MẬT */
+        .secret-doors-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            width: 100%;
+            max-width: 440px;
+            margin-bottom: 10px;
+        }
+        .secret-door-card {
+            background: linear-gradient(135deg, #ffeaa7 0%, #ffd166 100%);
+            border: 4px solid #f39c12;
+            border-radius: 24px;
+            height: 95px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #e67e22;
+        }
+        .door-icon {
+            font-size: 34px;
+            margin-bottom: 2px;
+            animation: bounceGift 2s infinite ease-in-out;
+        }
+        @keyframes bounceGift {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        .door-number {
+            font-size: 34px;
+            font-weight: 900;
+            color: #2d3436;
+        }
+
+        /* CHẶNG 2: ĐƯỜNG ĐUA XE SIÊU TỐC ĐỘ HỌA CAO CẤP */
+        .race-track-zone {
+            width: 100%;
+            max-width: 550px;
+            background: #636e72;
+            border-top: 4px solid #fff;
+            border-bottom: 4px solid #fff;
+            height: 75px;
+            border-radius: 12px;
+            position: relative;
+            margin-bottom: 10px;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+        }
+        .race-line-dash {
+            width: 100%;
+            border-top: 3px dashed #fff;
+            opacity: 0.5;
+            position: absolute;
+            top: 50%;
+        }
+        .player-race-car {
+            position: absolute;
+            left: 5%; 
+            width: 65px;
+            height: auto;
+            transition: left 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            filter: drop-shadow(0 4px 5px rgba(0,0,0,0.3));
+            z-index: 10;
+        }
+        .finish-flag-line {
+            position: absolute;
+            right: 4%;
+            font-size: 32px;
+            z-index: 5;
+        }
+
+        .compare-target-box {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: clamp(50px, 12vw, 72px);
+            height: clamp(50px, 12vw, 72px);
+            border: 4.5px dashed #f39c12;
+            background: #fffde7;
+            border-radius: 16px;
+            margin: 0 12px;
+            font-size: clamp(30px, 8vw, 42px);
+            font-weight: 900;
+            color: #e67e22;
+            vertical-align: middle;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            width: 100%;
+            max-width: 480px;
+            margin-bottom: 5px;
+        }
+
+        .option-card {
+            background: white;
+            border: 3.5px solid #e0e0e0;
+            border-radius: 22px;
+            padding: 14px;
+            font-size: clamp(24px, 6vw, 34px);
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #cbd5e1;
+            text-align: center;
+        }
+
+        .option-card.correct-flash {
+            background: #2ecc71 !important;
+            border-color: #27ae60 !important;
+            color: white !important;
+            box-shadow: 0 5px 0 #27ae60 !important;
+        }
+
+        .option-card.wrong-flash {
+            background: #e74c3c !important;
+            border-color: #c0392b !important;
+            color: white !important;
+            box-shadow: 0 5px 0 #c0392b !important;
+        }
+
+        /* Chặng 3 - Bắn sao */
+        .star-fall-zone {
+            width: 100%;
+            height: 230px;
+            background: linear-gradient(to bottom, #2c3e50, #34495e);
+            border-radius: 24px;
+            position: relative;
+            overflow: hidden;
+            border: 4px solid #ffffff;
+            box-shadow: inset 0 8px 16px rgba(0,0,0,0.4);
+        }
+        
+        .falling-star {
+            position: absolute;
+            top: -60px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 65px;
+            height: 65px;
+            animation: starDrop 4s linear infinite;
+        }
+        
+        @keyframes starDrop {
+            0% { top: -60px; opacity: 1; }
+            100% { top: 240px; opacity: 0.9; }
+        }
+
+        .star-text {
+            position: absolute;
+            font-weight: 900;
+            font-size: 24px;
+            color: #2c3e50;
+            z-index: 5;
+            margin-top: 2px;
+        }
+
+        /* Khối sửa bài siêu to rõ ràng */
+        .feedback-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 999999; 
+            display: none; 
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-shadow: inset 0 0 120px rgba(0,0,0,0.35);
+            text-align: center;
+        }
+        .feedback-overlay.correct {
+            background: linear-gradient(135deg, #2ecc71 0%, #00b894 100%);
+            color: white;
+            animation: overlayPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+        }
+        .feedback-overlay.wrong {
+            background: linear-gradient(135deg, #ff7675 0%, #d63031 100%);
+            color: white;
+            animation: overlayPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+        }
+
+        @keyframes overlayPop {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .feedback-title {
+            font-size: clamp(34px, 8vw, 52px);
+            font-weight: 900;
+            margin-bottom: 20px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.25);
+        }
+        .feedback-detail {
+            font-size: clamp(26px, 6.5vw, 42px);
+            font-weight: 900;
+            background: #ffffff;
+            color: #d32f2f; 
+            padding: 16px 36px;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            border: 4px solid #ffcb28;
+            animation: bounceIn 0.5s ease-out;
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        #progress-wrapper {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+        }
+        #progress-inner {
+            height: 100%;
+            background: linear-gradient(90deg, #ff9f43, #f39c12);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .star-container { font-size: 40px; margin: 10px 0; }
+        .star { color: #cbd5e1; }
+        .star.active { color: var(--accent); text-shadow: 0 0 20px rgba(255,209,102,0.8); }
+
+        #timer-text { font-size: 18px; color: var(--honey); font-weight: 900; background: #fff; padding: 3px 14px; border-radius: 10px; border: 2px solid #fff3cd; }
+        
+        #mascot-img {
+            width: 100px;
+            height: 100px;
+            margin: 2px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="decorations">
+        <div class="sun"></div>
+    </div>
+
+    <div id="game-container">
+        <div id="stats-bar">
+            <div class="stat-box">🐝 Mật hoa: <span id="score-val">0</span></div>
+            <div id="timer-text">⏳ --s</div>
+            <div class="stat-box">🔥 Combo: <span id="combo-val">0</span></div>
+            <button onclick="toggleAudio()" style="background:none; border:none; font-size:22px; cursor:pointer; padding:0 5px;">🔊</button>
+        </div>
+
+        <div id="progress-wrapper">
+            <div id="progress-inner"></div>
+        </div>
+
+        <div id="screen-start" class="screen active">
+            <div style="font-size: 20px; font-weight: 800; color: var(--honey); letter-spacing: 1.5px;">MÔN TOÁN LỚP 2</div>
+            
+            <svg viewBox="0 0 200 150" style="width: 140px; height: auto;">
+                <ellipse cx="85" cy="50" rx="15" ry="25" fill="#dff9fb" opacity="0.7" transform="rotate(-20 85 50)"/>
+                <ellipse cx="115" cy="50" rx="15" ry="25" fill="#dff9fb" opacity="0.7" transform="rotate(20 115 50)"/>
+                <ellipse cx="100" cy="85" rx="35" ry="28" fill="#f1c40f"/>
+                <path d="M85 62 Q100 70 115 62 L112 108 Q100 113 88 108 Z" fill="#2d3436"/>
+                <path d="M72 75 Q100 83 128 75 L125 95 Q100 103 75 95 Z" fill="#2d3436"/>
+                <circle cx="90" cy="75" r="5" fill="#000"/>
+                <circle cx="110" cy="75" r="5" fill="#000"/>
+                <path d="M93 88 Q100 96 107 88" stroke="#000" stroke-width="3" fill="none"/>
+            </svg>
+
+            <h1 style="font-size: clamp(30px, 7vw, 42px); line-height: 1.1; text-align: center; font-weight: 900; color: #2d3436;">ONG VÀNG THÔNG THÁI<br><span style="color:var(--honey); font-size: clamp(46px, 11vw, 72px); text-shadow: 3px 3px 0px #fff;">CỘNG VỚI 8</span></h1>
+            
+            <div style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px;">
+                <button class="btn" onclick="startGame()">BẮT ĐẦU THU MẬT</button>
+                <button class="btn btn-secondary" onclick="showScreen('screen-guide')">HƯỚNG DẪN</button>
+            </div>
+        </div>
+
+        <div id="screen-guide" class="screen">
+            <h2 style="font-size: 24px; color: var(--honey); font-weight: 900;">HƯỚNG DẪN HỌC TẬP</h2>
+            <p style="font-size: 18px; line-height: 1.6; text-align: left; max-width: 480px; margin: 10px auto; color: #4b5563;">
+                🐝 Các con hãy cùng chú Ong Vàng chăm chỉ vượt qua 3 chặng mới lạ nhé:<br>
+                1. <b>Chặng 1:</b> LUYỆN PHẢN XẠ (Mở hộp quà mật ong bí mật)<br>
+                2. <b>Chặng 2:</b> TĂNG TỐC ĐƯỜNG ĐUA (Giải toán nạp năng lượng phóng xe đua tốc độ!)<br>
+                3. <b>Chặng 3:</b> SIÊU THỬ THÁCH (Bắn sao rơi tốc độ cao không đoán mò)<br><br>
+                Chúc các con tính nhẩm nhanh và giành chiến thắng vạch đích! 🎉
+            </p>
+            <button class="btn btn-secondary" onclick="showScreen('screen-start')">QUAY LẠI</button>
+        </div>
+
+        <div id="screen-intro" class="screen">
+            <h1 id="intro-title" style="font-size: 36px; color: var(--honey); font-weight: 900;">CHẶNG 1</h1>
+            <h2 id="intro-subtitle" style="font-size: 24px; color: var(--secondary); font-weight: 800;">LUYỆN PHẢN XẠ ⚡</h2>
+            <div id="intro-desc-box" style="background: #f8fafc; padding:18px; border-radius:20px; margin: 10px; border:3px solid #ffe082; font-size: 20px; font-weight: bold; color: #334155; line-height: 1.5; text-align: center; max-width: 520px;">
+                Yêu cầu: Khám phá hộp quà mật ong bí mật để tìm ra kết quả đúng!
+            </div>
+            <button class="btn" onclick="startStageLogic()">SẴN SÀNG VÀO CHƠI!</button>
+        </div>
+
+        <div id="screen-gameplay" class="screen">
+            <div id="stage2-race-track-ui" style="width:100%; display:none; justify-content:center;"></div>
+
+            <div id="question-area" class="main-question-display"></div>
+            <div id="gameplay-content" style="width:100%; display:flex; justify-content:center; align-items:center;"></div>
+
+            <svg id="mascot-img" viewBox="0 0 200 150">
+                <ellipse cx="85" cy="50" rx="12" ry="20" fill="#dff9fb" opacity="0.7"/>
+                <ellipse cx="115" cy="50" rx="12" ry="20" fill="#dff9fb" opacity="0.7"/>
+                <ellipse cx="100" cy="85" rx="30" ry="24" fill="#f1c40f"/>
+                <path d="M85 65 Q100 72 115 65 L112 102 Q100 107 88 102 Z" fill="#2d3436"/>
+                <circle cx="90" cy="75" r="4" fill="#000"/>
+                <circle cx="110" cy="75" r="4" fill="#000"/>
+                <path id="mascot-mouth" d="M93 86 Q100 93 107 86" stroke="#000" stroke-width="2.5" fill="none"/>
+            </svg>
+        </div>
+
+        <div id="feedback" class="feedback-overlay">
+            <div id="feedback-title" class="feedback-title">Giỏi lắm! 🎉</div>
+            <div id="feedback-detail" class="feedback-detail">Đáp án đúng phải là: 8 + 4 = 12</div>
+        </div>
+
+        <div id="screen-result" class="screen">
+            <h1 style="color:var(--secondary); font-size: 34px; font-weight: 900;">HOÀN THÀNH XUẤT SẮC!</h1>
+            <div class="star-container" id="stars-result">
+                <span class="star">★</span><span class="star">★</span><span class="star">★</span>
+            </div>
+            <div style="font-size: 24px; margin-bottom: 15px; line-height: 1.6; font-weight: bold; color: #475569;">
+                Mật hoa tích lũy: <span id="final-score" style="color:var(--primary); font-weight:900;">0</span><br>
+                Xếp loại danh hiệu: <span id="rank-text" style="color:var(--secondary); font-weight: 900;">XUẤT SẮC</span>
+            </div>
+            <button class="btn" onclick="location.reload()">BẤM ĐỂ CHƠI LẠI</button>
+        </div>
+    </div>
+
+    <div class="grass-floor"></div>
+
+    <script>
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        const soundCorrect = new Audio('https://sounds.mixkit.co/api/v1/render/ws/159495111956501309.mp3'); 
+        const soundWrong = new Audio('https://sounds.mixkit.co/api/v1/render/ws/159495112102127117.mp3');   
+
+        function forceUnlockAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playFallbackSound(type) {
+            if (!soundEnabled) return;
+            forceUnlockAudio();
+            if (!audioCtx) return;
+
+            try {
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); 
+                    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); 
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.35);
+                } else {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(120, audioCtx.currentTime); 
+                    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.4);
+                }
+            } catch(e) {}
+        }
+
+        function playDing() {
+            if (!soundEnabled) return;
+            forceUnlockAudio();
+            soundCorrect.currentTime = 0;
+            soundCorrect.play().catch(err => { playFallbackSound('correct'); });
+        }
+
+        function playBup() {
+            if (!soundEnabled) return;
+            forceUnlockAudio();
+            soundWrong.currentTime = 0;
+            soundWrong.play().catch(err => { playFallbackSound('wrong'); });
+        }
+
+        function playVictoryTone(freq, duration) {
+            if (!soundEnabled) return;
+            forceUnlockAudio();
+            if (audioCtx) {
+                try {
+                    let osc = audioCtx.createOscillator();
+                    let gain = audioCtx.createGain();
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + duration);
+                } catch(e){}
+            }
+        }
+
+        function toggleAudio() {
+            forceUnlockAudio();
+            soundEnabled = !soundEnabled;
+            alert(soundEnabled ? "🔊 Đã bật âm thanh trò chơi!" : "🔇 Đã tắt âm thanh trò chơi!");
+        }
+
+        let state = {
+            score: 0,
+            combo: 0,
+            currentStage: 1,
+            questionIndex: 0,
+            questions: [],
+            timer: null,
+            timeLeft: 0,
+            isAnswering: false,
+            stage2CorrectString: "", 
+            starInterval: null,
+            stage2CorrectAnswersCount: 0 
+        };
+
+        const FIXED_POOL = [
+            { a: 8, b: 2, ans: 10, displayAns: "10" }, { a: 8, b: 3, ans: 11, displayAns: "11" }, { a: 8, b: 4, ans: 12, displayAns: "12" },
+            { a: 8, b: 5, ans: 13, displayAns: "13" }, { a: 8, b: 6, ans: 14, displayAns: "14" }, { a: 8, b: 7, ans: 15, displayAns: "15" },
+            { a: 8, b: 8, ans: 16, displayAns: "16" }, { a: 8, b: 9, ans: 17, displayAns: "17" },
+            { a: 2, b: 8, ans: 10, displayAns: "10" }, { a: 3, b: 8, ans: 11, displayAns: "11" }, { a: 4, b: 8, ans: 12, displayAns: "12" },
+            { a: 5, b: 8, ans: 13, displayAns: "13" }, { a: 6, b: 8, ans: 14, displayAns: "14" }, { a: 7, b: 8, ans: 15, displayAns: "15" },
+            { a: 9, b: 8, ans: 17, displayAns: "17" }
+        ];
+
+        function generateStageQuestions(count) {
+            let list = [];
+            let lastQ = null;
+            for (let i = 0; i < count; i++) {
+                let available = FIXED_POOL.filter(q => !lastQ || !(q.a === lastQ.a && q.b === lastQ.b));
+                let chosen = available[Math.floor(Math.random() * available.length)];
+                list.push(chosen);
+                lastQ = chosen;
+            }
+            return list;
+        }
+
+        function showScreen(id) {
+            forceUnlockAudio(); 
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+        }
+
+        function startGame() {
+            forceUnlockAudio(); 
+            state.score = 0;
+            state.combo = 0;
+            state.currentStage = 1;
+            state.questionIndex = 0; 
+            state.stage2CorrectAnswersCount = 0;
+            updateStats();
+            showIntroStage(1);
+        }
+
+        function showIntroStage(stage) {
+            clearTimersAndIntervals();
+            state.currentStage = stage;
+            state.questionIndex = 0; 
+            const titles = ["", "LUYỆN PHẢN XẠ ⚡", "TĂNG TỐC ĐƯỜNG ĐUA 🏎️", "SIÊU THỬ THÁCH BẮN SAO 🌟"];
+            const descs = [
+                "", 
+                "Yêu cầu: Khám phá hộp quà mật ong bí mật và lật mở kết quả chính xác!", 
+                "Yêu cầu: Giải toán chuẩn xác để nạp nhiên liệu cho xe đua lao vọt về đích!", 
+                "Yêu cầu: Tinh mắt nhấp trúng ngôi sao rơi mang kết quả đúng của phép tính!"
+            ];
+            
+            document.getElementById('intro-title').innerText = "CHẶNG " + stage;
+            document.getElementById('intro-subtitle').innerText = titles[stage];
+            document.getElementById('intro-desc-box').innerText = descs[stage];
+            document.getElementById('stage2-race-track-ui').style.display = 'none'; 
+            showScreen('screen-intro');
+        }
+
+        function startStageLogic() {
+            forceUnlockAudio();
+            state.questionIndex = 0; 
+            showScreen('screen-gameplay');
+            if (state.currentStage === 2) {
+                document.getElementById('stage2-race-track-ui').style.display = 'flex';
+                renderRaceTrackUI();
+            }
+            loadStageQuestion();
+        }
+
+        function loadStageQuestion() {
+            clearTimersAndIntervals();
+            state.isAnswering = false; 
+
+            if(state.currentStage === 1) {
+                if (state.questionIndex === 0) state.questions = generateStageQuestions(10);
+                nextQuestionStage1();
+            } else if(state.currentStage === 2) {
+                if (state.questionIndex === 0) state.questions = generateStageQuestions(15);
+                nextQuestionStage2();
+            } else if(state.currentStage === 3) {
+                if (state.questionIndex === 0) state.questions = generateStageQuestions(20);
+                nextQuestionStage3();
+            }
+        }
+
+        function clearTimersAndIntervals() {
+            if(state.timer) clearInterval(state.timer);
+            if(state.starInterval) clearInterval(state.starInterval);
+        }
+
+        // CHẶNG 1
+        function nextQuestionStage1() {
+            if(state.questionIndex >= state.questions.length) { showIntroStage(2); return; }
+            const q = state.questions[state.questionIndex];
+            
+            updateProgress(state.questionIndex / state.questions.length);
+            const content = document.getElementById('gameplay-content');
+            
+            document.getElementById('question-area').innerHTML = `<nobr class="math-line">${q.a} + ${q.b} = ?</nobr>`;
+            content.innerHTML = '';
+
+            const grid = document.createElement('div');
+            grid.className = 'secret-doors-grid';
+            const options = [q.ans, q.ans+1, Math.max(1, q.ans-1), q.ans+2].filter((v, idx, self) => self.indexOf(v) === idx).sort(() => Math.random() - 0.5);
+            
+            options.slice(0,4).forEach((opt) => {
+                const door = document.createElement('div');
+                door.className = 'secret-door-card';
+                door.innerHTML = `<div class="door-icon">🎁</div><div class="door-number">${opt}</div>`;
+                door.onclick = () => { forceUnlockAudio(); checkAnswer(opt === q.ans, `${q.a} + ${q.b} = ${q.ans}`, door); };
+                grid.appendChild(door);
+            });
+            content.appendChild(grid);
+        }
+
+        function renderRaceTrackUI() {
+            const track = document.getElementById('stage2-race-track-ui');
+            const carSvg = `
+                <svg viewBox="0 0 100 60" style="width:100%; height:100%;">
+                    <circle cx="25" cy="48" r="10" fill="#2d3436"/>
+                    <circle cx="25" cy="48" r="4" fill="#dfe6e9"/>
+                    <circle cx="75" cy="48" r="10" fill="#2d3436"/>
+                    <circle cx="75" cy="48" r="4" fill="#dfe6e9"/>
+                    <path d="M10 40 Q20 15 50 15 L85 25 Q95 30 95 42 Z" fill="#ff7675"/>
+                    <rect x="35" y="22" width="25" height="12" fill="#00b894" rx="4"/>
+                    <path d="M12 22 L5 12 L22 12 L16 22 Z" fill="#2d3436"/>
+                </svg>
+            `;
+            track.innerHTML = `
+                <div class="race-track-zone">
+                    <div class="race-line-dash"></div>
+                    <div class="player-race-car" id="race-car-actor">${carSvg}</div>
+                    <div class="finish-flag-line">🏁</div>
+                </div>
+            `;
+            updateCarPositionOnTrack();
+        }
+
+        function updateCarPositionOnTrack() {
+            const car = document.getElementById('race-car-actor');
+            if(car) {
+                let percentage = 5 + (state.stage2CorrectAnswersCount / 15) * 78;
+                car.style.left = percentage + '%';
+            }
+        }
+
+        // CHẶNG 2: THUẬT TOÁN ĐẢO BẢO BẢO MẬT SO SÁNH PHÂN PHỐI 3 DẤU ĐỀU NHAU (CHỐNG ĐOÁN MÒ DẤU =)
+        function nextQuestionStage2() {
+            if(state.questionIndex >= state.questions.length) { showIntroStage(3); return; }
+            const q = state.questions[state.questionIndex];
+            const type = Math.random() > 0.5 ? 'compare' : 'blank';
+            
+            updateProgress(state.questionIndex / state.questions.length);
+            const content = document.getElementById('gameplay-content');
+            content.innerHTML = '';
+            updateCarPositionOnTrack();
+
+            if(type === 'compare') {
+                // Thuật toán phân bổ đồng đều: Chọn trước 1 trong 3 dấu ngẫu nhiên (Tỷ lệ 33.3% bằng nhau)
+                const signPicker = Math.floor(Math.random() * 3); 
+                let expectedOp = '=';
+                let target = q.ans;
+
+                if (signPicker === 0) {
+                    expectedOp = '<';
+                    // Đảm bảo vế phải lớn hơn tổng từ 1 đến 3 đơn vị để tạo dấu < chuẩn xác
+                    target = q.ans + Math.floor(Math.random() * 3) + 1; 
+                } else if (signPicker === 1) {
+                    expectedOp = '>';
+                    // Đảm bảo vế phải nhỏ hơn tổng từ 1 đến 3 đơn vị để tạo dấu > chuẩn xác
+                    target = Math.max(1, q.ans - (Math.floor(Math.random() * 3) + 1)); 
+                } else {
+                    expectedOp = '=';
+                    target = q.ans;
+                }
+                
+                document.getElementById('question-area').innerHTML = `<nobr class="math-line">${q.a} + ${q.b} <span class="compare-target-box" id="fill-box"></span> ${target}</nobr>`;
+                state.stage2CorrectString = `${q.a} + ${q.b} ${expectedOp} ${target}`;
+
+                const grid = document.createElement('div');
+                grid.className = 'options-grid';
+                ['<', '=', '>'].forEach(op => {
+                    const card = document.createElement('div');
+                    card.className = 'option-card';
+                    card.innerText = op;
+                    card.onclick = () => {
+                        forceUnlockAudio();
+                        let isCorrect = (op === expectedOp);
+                        if(isCorrect) state.stage2CorrectAnswersCount++;
+                        const fillB = document.getElementById('fill-box');
+                        if(fillB) fillB.innerText = op;
+                        checkAnswer(isCorrect, state.stage2CorrectString, card);
+                    };
+                    grid.appendChild(card);
+                });
+                content.appendChild(grid);
+            } else {
+                let isHideTotal = Math.random() > 0.5;
+                let targetAns = 0;
+
+                if (isHideTotal) {
+                    document.getElementById('question-area').innerHTML = `<nobr class="math-line">${q.a} + ${q.b} = ⬜</nobr>`;
+                    targetAns = q.ans;
+                } else {
+                    if (q.a === 8) {
+                        document.getElementById('question-area').innerHTML = `<nobr class="math-line">8 + ⬜ = ${q.ans}</nobr>`;
+                        targetAns = q.b;
+                    } else {
+                        document.getElementById('question-area').innerHTML = `<nobr class="math-line">⬜ + 8 = ${q.ans}</nobr>`;
+                        targetAns = q.a;
+                    }
+                }
+
+                state.stage2CorrectString = `${q.a} + ${q.b} = ${q.ans}`;
+
+                const grid = document.createElement('div');
+                grid.className = 'options-grid';
+                const options = [targetAns, targetAns + 1, Math.max(1, targetAns - 1), targetAns + 2].filter((v, idx, self) => self.indexOf(v) === idx).sort(() => Math.random() - 0.5);
+                options.slice(0, 4).forEach(opt => {
+                    const card = document.createElement('div');
+                    card.className = 'option-card';
+                    card.innerText = opt;
+                    card.onclick = () => { 
+                        forceUnlockAudio(); 
+                        let isCorrect = (opt === targetAns);
+                        if(isCorrect) state.stage2CorrectAnswersCount++;
+                        checkAnswer(isCorrect, state.stage2CorrectString, card); 
+                    };
+                    grid.appendChild(card);
+                });
+                content.appendChild(grid);
+            }
+            startTimer(12); 
+        }
+
+        // CHẶNG 3
+        function nextQuestionStage3() {
+            if(state.questionIndex >= state.questions.length) { endGame(); return; }
+            const q = state.questions[state.questionIndex];
+            
+            updateProgress(state.questionIndex / state.questions.length);
+
+            document.getElementById('question-area').innerHTML = `<nobr class="math-line">Bắn sao: ${q.a} + ${q.b}</nobr>`;
+            const content = document.getElementById('gameplay-content');
+            content.innerHTML = `<div class="star-fall-zone" id="star-fall-zone"></div>`;
+            const zone = document.getElementById('star-fall-zone');
+            
+            const starSvg = `
+                <svg viewBox="0 0 24 24" style="width:100%; height:100%;">
+                    <polygon points="12,2 15,9 22,9 17,14 19,21 12,17 5,21 7,14 2,9 9,9" fill="#FFD166" stroke="#F39C12" stroke-width="1.5"/>
+                </svg>
+            `;
+
+            function spawnFallingStars() {
+                if(state.isAnswering) return;
+                zone.innerHTML = ''; 
+
+                const correctLane = Math.floor(Math.random() * 4);
+                let answersPool = [q.ans + 1, Math.max(1, q.ans - 1), q.ans + 2, q.ans + 3];
+                answersPool = answersPool.filter(v => v !== q.ans);
+                answersPool.sort(() => Math.random() - 0.5);
+
+                let poolIdx = 0;
+                for(let i=0; i<4; i++) {
+                    const starItem = document.createElement('div');
+                    starItem.className = 'falling-star';
+                    starItem.style.left = (6 + i * 23) + '%';
+                    starItem.style.animationDelay = (Math.random() * 0.4) + 's';
+                    
+                    let isTargetCorrect = (i === correctLane);
+                    let starValue = isTargetCorrect ? q.ans : answersPool[poolIdx];
+                    if(!isTargetCorrect) poolIdx++;
+
+                    starItem.innerHTML = `${starSvg}<div class="star-text">${starValue}</div>`;
+                    
+                    starItem.onclick = function() {
+                        forceUnlockAudio();
+                        if(state.starInterval) clearInterval(state.starInterval);
+                        checkAnswer(isTargetCorrect, `${q.a} + ${q.b} = ${q.ans}`, this);
+                    };
+
+                    zone.appendChild(starItem);
+                }
+            }
+
+            spawnFallingStars();
+            state.starInterval = setInterval(spawnFallingStars, 3800); 
+            startTimer(9); 
+        }
+
+        const mascotDialogs = ["Giỏi lắm! 🎉", "Tuyệt vời! 🌟", "Xuất sắc! 💎", "Con làm rất tốt! ❤️"];
+
+        function checkAnswer(isCorrect, correctFullEquationString, element) {
+            if(state.isAnswering) return;
+            state.isAnswering = true; 
+            clearTimersAndIntervals();
+
+            const fb = document.getElementById('feedback');
+            const fbTitle = document.getElementById('feedback-title');
+            const fbDetail = document.getElementById('feedback-detail');
+            const mouth = document.getElementById('mascot-mouth');
+
+            if(isCorrect) {
+                playDing(); 
+                state.score += 100 + (state.combo * 15);
+                state.combo++;
+                
+                if(element) element.classList.add('correct-flash');
+                fbTitle.innerText = mascotDialogs[Math.floor(Math.random() * mascotDialogs.length)];
+                fbDetail.style.display = 'none'; 
+                fb.className = "feedback-overlay correct";
+                mouth.setAttribute('d', 'M93 84 Q100 98 107 84'); 
+            } else {
+                playBup(); 
+                state.combo = 0;
+                
+                if(element) element.classList.add('wrong-flash');
+                
+                fbTitle.innerText = "Chưa chính xác rồi! 🌟";
+                fbDetail.innerText = correctFullEquationString; 
+                fbDetail.style.display = 'inline-block';
+                fb.className = "feedback-overlay wrong";
+                mouth.setAttribute('d', 'M93 92 Q100 80 107 92'); 
+                
+                const cards = document.querySelectorAll('.option-card');
+                cards.forEach(card => {
+                    if(correctFullEquationString.includes(`= ${card.innerText}`) || correctFullEquationString.includes(`⬜ = ${card.innerText}`) || correctFullEquationString.includes(`+ ${card.innerText} =`)) {
+                        card.classList.add('correct-flash');
+                    }
+                });
+            }
+
+            fb.style.display = 'flex'; 
+            updateStats();
+            
+            const delayTime = isCorrect ? 1200 : 2500;
+
+            setTimeout(() => {
+                fb.style.display = 'none';
+                mouth.setAttribute('d', 'M93 86 Q100 93 107 86'); 
+                state.questionIndex++; 
+                loadStageQuestion(); 
+            }, delayTime);
+        }
+
+        function startTimer(sec) {
+            state.timeLeft = sec;
+            document.getElementById('timer-text').innerText = `⏳ ${state.timeLeft}s`;
+            clearInterval(state.timer);
+            state.timer = setInterval(() => {
+                state.timeLeft--;
+                document.getElementById('timer-text').innerText = `⏳ ${state.timeLeft}s`;
+                if(state.timeLeft <= 0) {
+                    clearInterval(state.timer);
+                    if(state.starInterval) clearInterval(state.starInterval);
+                    
+                    let correctStr = "";
+                    if (state.currentStage === 2) {
+                        correctStr = state.stage2CorrectString;
+                    } else {
+                        const currentQ = state.questions[state.questionIndex];
+                        correctStr = currentQ ? `${currentQ.a} + ${currentQ.b} = ${currentQ.ans}` : "";
+                    }
+                    checkAnswer(false, correctStr, null);
+                }
+            }, 1000);
+        }
+
+        function updateStats() {
+            document.getElementById('score-val').innerText = state.score;
+            document.getElementById('combo-val').innerText = state.combo;
+        }
+
+        function updateProgress(val) {
+            document.getElementById('progress-inner').style.width = (val * 100) + "%";
+        }
+
+        function endGame() {
+            clearTimersAndIntervals();
+            document.getElementById('stage2-race-track-ui').style.display = 'none'; 
+            showScreen('screen-result');
+            
+            [523, 659, 783, 1046].forEach((f, i) => {
+                setTimeout(() => playVictoryTone(f, 0.4), i * 120);
+            });
+            
+            document.getElementById('final-score').innerText = state.score;
+            
+            const stars = document.getElementById('stars-result').children;
+            for(let i=0; i<stars.length; i++) {
+                stars[i].classList.remove('active');
+            }
+
+            let starCount = 1;
+            if(state.score > 2800) starCount = 2;
+            if(state.score > 4200) starCount = 3;
+
+            for(let i=0; i<starCount; i++) {
+                setTimeout(() => stars[i].classList.add('active'), i * 350);
+            }
+
+            const ranks = ["CỐ GẮNG CHĂM CHỈ 💪", "DŨNG SĨ TOÁN HỌC 🏅", "TRẠNG NGUYÊN TOÁN HỌC 🏆"];
+            document.getElementById('rank-text').innerText = ranks[starCount-1];
+        }
+    </script>
+</body>
+</html>
